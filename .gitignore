@@ -1,0 +1,24 @@
+# Secrets & OAuth Tokens (NEVER COMMIT)
+.env
+credentials.json
+*_oauth.json
+youtube_oauth.json
+drive_oauth.json
+token.json
+
+# Runtime State & Rendered Media
+state.json
+jobs/
+out/
+youtube_downloads/
+
+# Proprietary Style Skills (Bring Your Own)
+styles/3D-Styles-Pack/
+
+# Dependencies & Environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
