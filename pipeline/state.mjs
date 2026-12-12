@@ -9,7 +9,6 @@ export const CHECKPOINTS = [
   'MIX_AUDIO',
   'QA_CHECK',
   'UPLOAD_DRIVE',
-  'UPLOAD_YOUTUBE',
   'UPDATE_SHEET'
 ];
 
