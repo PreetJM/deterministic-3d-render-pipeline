@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Slow-Mo Pixel Machine — Woodpecker (24s @ 60fps)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070a18;
+      color: #fef5dd;
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    body.export-mode { background: #000; display: block; }
+    .stage-wrap {
+      height: 86vh;
+      aspect-ratio: 9 / 16;
+      background: #09112d;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+    body.export-mode .stage-wrap {
+      width: 1080px;
+      height: 1920px;
+      box-shadow: none;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: #1b1a33;
+      padding: 8px 14px;
+      border: 2px solid #fcc121;
+      width: min(92vw, 560px);
+    }
+    body.export-mode .controls { display: none !important; }
+    button {
+      background: #fcc121;
+      color: #0c0b22;
+      border: none;
+      padding: 5px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    input[type="range"] { flex: 1; accent-color: #fcc121; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+  </div>
+  <div class="controls">
+    <button id="playBtn">Play</button>
+    <input type="range" id="scrubber" min="0" max="1439" value="0" />
+    <span id="meta">B1.1 | 0/1439</span>
+  </div>
+
+  <script type="module">
+    import { WoodpeckerEngine, FPS, TOTAL_FRAMES, BPM } from './WoodpeckerEngine.js';
+
+    const params = new URLSearchParams(location.search);
+    const isExport = params.get('export') === '1';
+    const isLowRes = params.get('lowres') === '1';
+    if (isExport) document.body.classList.add('export-mode');
+    if (isLowRes) {
+      document.querySelector('.stage-wrap').style.width = '270px';
+      document.querySelector('.stage-wrap').style.height = '480px';
+    }
+
+    const canvas = document.getElementById('stage');
+    const engine = new WoodpeckerEngine(canvas, { lowResExport: isLowRes });
+
+    const scrubber = document.getElementById('scrubber');
+    const metaEl = document.getElementById('meta');
+    const playBtn = document.getElementById('playBtn');
+    scrubber.max = TOTAL_FRAMES - 1;
+
+    let frame = 0;
+    let playing = false;
+    let last = performance.now();
+    const audio = !isExport ? new Audio('./audio/woodpecker_120bpm.wav') : null;
+    if (audio) audio.loop = true;
+
+    function draw(i) {
+      frame = Math.max(0, Math.min(TOTAL_FRAMES - 1, i));
+      const st = engine.renderFrame(frame);
+      if (!isExport) {
+        scrubber.value = frame;
+        metaEl.textContent = `B${st.bar}.${st.beatInBar.toFixed(1)} | ${frame}/${TOTAL_FRAMES - 1}`;
+      }
+      return st;
+    }
+
+    window.renderFrame = (i) => draw(i);
+    window.ENGINE_META = { fps: FPS, bpm: BPM, width: 1080, height: 1920, totalFrames: TOTAL_FRAMES };
+
+    draw(0);
+    window.__ENGINE_READY__ = true;
+
+    if (!isExport) {
+      playBtn.onclick = () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+        last = performance.now();
+        if (playing && audio) { audio.currentTime = frame / FPS; audio.play().catch(() => {}); }
+        else if (audio) audio.pause();
+      };
+      scrubber.oninput = (e) => {
+        playing = false;
+        playBtn.textContent = 'Play';
+        if (audio) audio.pause();
+        draw(Number(e.target.value));
+      };
+      function loop(now) {
+        if (playing) {
+          const dt = (now - last) / 1000;
+          if (dt >= 1 / FPS) {
+            const step = Math.floor(dt * FPS);
+            last = now;
+            draw((frame + step) % TOTAL_FRAMES);
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
