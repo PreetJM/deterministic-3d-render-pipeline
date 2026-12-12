@@ -1,0 +1,21 @@
+[Unit]
+Description=Unattended 3D Video Automation Worker (Gemini AI Pro via agy + Zero-Credit Renderer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__WORKDIR__
+EnvironmentFile=__WORKDIR__/.env
+Environment=NODE_ENV=production
+ExecStart=__NODE_BIN__ __WORKDIR__/pipeline/worker.mjs
+Restart=always
+RestartSec=15
+MemoryMax=10G
+StandardOutput=journal
+StandardError=journal
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target
