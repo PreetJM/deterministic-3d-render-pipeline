@@ -1,0 +1,19 @@
+{
+  "name": "flat-ink-stickmen-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Deterministic 3D vertical story-short engine: Flat Ink Stickmen in a Painted 3D World",
+  "scripts": {
+    "export": "node scripts/export.mjs",
+    "serve": "node scripts/serve.mjs",
+    "worker": "node pipeline/worker.mjs",
+    "worker:once": "node pipeline/worker.mjs --once",
+    "test:pipeline": "node pipeline/test_pipeline.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "googleapis": "^144.0.0",
+    "puppeteer-core": "^24.0.0",
+    "three": "^0.175.0"
+  }
+}
